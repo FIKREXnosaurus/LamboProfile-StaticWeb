@@ -1,0 +1,631 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Lamborghini - Discover Your Beast</title>
+
+    <link href="https://fonts.googleapis.com/css2?family=Great+Vibes&family=Lato:wght@300;400&family=Montserrat:wght@700;800&display=swap" rel="stylesheet">
+
+    <style>
+        /* =========================================================
+           0. RESET & BASE STYLE (Desktop Oriented & Immersive)
+           ========================================================= */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            /* Background GIF dengan Kaca Film Gelap (Hitam 80% / 0.8) */
+            background-image: 
+            linear-gradient(rgba(0, 0, 0, 0.85), rgba(0, 0, 0, 0.85)), 
+            /* url('kalau mau masukin bg');  <-- ISI URL/LINK GIF KOTA DI DALAM TANDA KUTIP INI */
+            
+            background-size: cover;          /* Penuhi seluruh layar */
+            background-position: center;     /* Posisikan di tengah */
+            background-attachment: fixed;    /* Supaya GIF diam di tempat saat user scroll ke bawah */
+            background-repeat: no-repeat;
+            
+            font-family: 'Lato', sans-serif;
+            display: flex;
+            justify-content: center;
+        }
+
+        /* Container utama */
+        #app-container {
+            width: 100%;
+            max-width: 1200px; 
+            margin: 20px auto;
+            
+            /* Warna latar hitam kehijauan gelap dengan transparansi 85% agar GIF terlihat tembus pandang */
+            background-color: rgba(28, 33, 27, 0.85); 
+            
+            /* Efek kaca (Glassmorphism): memblurkan GIF yang ada di belakang konten agar teks tetap sangat mudah dibaca */
+            backdrop-filter: blur(8px); 
+            -webkit-backdrop-filter: blur(8px); /* Untuk dukungan browser Safari */
+            
+            min-height: 100vh;
+            position: relative;
+            overflow-x: hidden;
+            box-shadow: 0 0 50px rgba(0,0,0,0.9); /* Bayangan luar dipertajam */
+            border: 1px solid rgba(255, 255, 255, 0.05); /* Garis tepi tipis agar kotak website lebih tegas */
+        }
+
+        /* Class Helper untuk memanajemen rasio Gambar */
+        .img-fit-cover {
+            width: 100%;
+            height: 100%;
+            object-fit: cover; /* Potong gambar agar pas penuhi kotak */
+        }
+        .img-fit-contain {
+            width: 100%;
+            height: 100%;
+            object-fit: contain; /* Tampilkan utuh tanpa terpotong */
+        }
+
+        /* =========================================================
+           1. NAVIGATE 1 (Dengan Logo & Link)
+           ========================================================= */
+        .navigate-1 {
+            background-color: #2b3a55; /* Biru gelap elegan */
+            padding: 10px 30px;
+            display: grid;
+            grid-template-columns: 1fr auto 1fr; /* Kiri, Tengah, Kanan */
+            align-items: center;
+        }
+
+        .nav-link-wrapper {
+            text-decoration: none;
+            display: flex;
+            align-items: center;
+            color: white;
+            transition: opacity 0.3s ease;
+        }
+        .nav-link-wrapper:hover {
+            opacity: 0.7; /* Efek meredup saat kursor diarahkan (hover) */
+        }
+
+        .nav-left { display: flex; justify-content: flex-start; }
+        .nav-center { display: flex; justify-content: center; }
+        .nav-right { display: flex; justify-content: flex-end; color: white;}
+
+        .nav-icon-cp {
+            width: 30px; /* Ukuran logo contact person */
+            height: 30px;
+            object-fit: contain;
+        }
+
+        .logo-group {
+            gap: 15px; /* Jarak antara logo shield dan teks */
+        }
+
+        .nav-logo-img {
+            height: 40px; /* Ukuran logo perisai Lamborghini */
+            width: auto;
+        }
+
+        .nav-logo-text {
+            font-family: 'Great Vibes', cursive; /* Tegak bersambung */
+            font-size: 32px;
+            letter-spacing: 1px;
+            padding-top: 5px; /* Menyesuaikan agar sejajar dengan logo */
+        }
+
+        .nav-user-icon {
+            font-size: 24px;
+            cursor: pointer;
+        }
+
+        /* =========================================================
+           2. NAVIGATE 2 (Badge Text)
+           ========================================================= */
+        .navigate-2 {
+            text-align: center;
+            padding: 15px 0;
+            background-color: #3b4e33; /* Hijau gelap */
+        }
+        .nav-badge-text {
+            background-color: #5d7e48; /* Hijau lebih terang */
+            color: #d1e2c4;
+            padding: 6px 25px;
+            border-radius: 20px;
+            font-size: 14px;
+            font-family: 'Montserrat', sans-serif;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            font-weight: 700;
+        }
+
+        /* =========================================================
+           3. SLIDER 1-3
+           ========================================================= */
+        .slider-section {
+            position: relative;
+            height: 450px; /* Jauh lebih tinggi untuk Desktop */
+            background-color: #3b4e33;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+        }
+        
+        .slide-item {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            opacity: 0;
+            transition: opacity 0.6s ease-in-out;
+            z-index: 1;
+        }
+        .slide-item.active {
+            opacity: 1;
+            z-index: 2;
+        }
+
+        /* Warna Latar Masing-Masing Slide */
+        #slide-1 { background-color: #3b4e33; }
+        #slide-2 { background-color: #e6e6e6; }
+        #slide-3 { background-color: #3ca1eb; }
+
+        .slide-title-text {
+            font-family: 'Montserrat', sans-serif;
+            font-size: 80px; /* Huruf besar menonjol untuk desktop */
+            font-weight: 800;
+            color: white;
+            z-index: 0;
+            letter-spacing: 2px;
+        }
+        #slide-2 .slide-title-text { color: #87c645; } /* Teks hijau untuk Huracan putih */
+
+        .slide-image-wrapper {
+            width: 80%;
+            max-width: 800px;
+            height: 300px;
+            margin-top: -80px; /* Memberikan efek mobil menimpa teks (tiga dimensi) */
+            z-index: 3;
+        }
+
+        /* Tombol Panah Slider */
+        .slider-btn {
+            position: absolute;
+            top: 50%;
+            transform: translateY(-50%);
+            background: rgba(0,0,0,0.3);
+            border: none;
+            color: #ffcc00;
+            font-size: 30px;
+            padding: 10px 15px;
+            cursor: pointer;
+            z-index: 10;
+            border-radius: 5px;
+            transition: 0.3s;
+        }
+        .slider-btn:hover { background: rgba(0,0,0,0.7); }
+        .btn-prev { left: 20px; }
+        .btn-next { right: 20px; }
+
+        /* Titik-titik Indikator Slider */
+        .slider-dots {
+            position: absolute;
+            bottom: 20px;
+            display: flex;
+            gap: 8px;
+            z-index: 10;
+        }
+        .dot {
+            width: 12px;
+            height: 12px;
+            background-color: rgba(255,255,255,0.4);
+            border-radius: 50%;
+            cursor: pointer;
+        }
+        .dot.active { background-color: #ffcc00; }
+
+    /* =========================================================
+        ANIMASI KHUSUS AVENTADOR (SLIDE 1)
+        ========================================================= */
+        /* Efek saat mobil masuk (muncul) */
+        #slide-1.active #aventador-img {
+            animation: driveIn 0.8s ease-out forwards;
+        }
+
+        /* Class ini akan ditambahkan oleh JS saat tombol Next ditekan */
+        .car-drive-off {
+            /* cubic-bezier memberi efek realistis: ancang-ancang lambat, lalu melesat cepat */
+            animation: driveOff 0.6s cubic-bezier(0.5, -0.5, 0.1, 1) forwards !important;
+        }
+
+        /* Keyframe Mobil Masuk */
+        @keyframes driveIn {
+            0% { transform: translateX(-100px) scale(0.9); opacity: 0; }
+            100% { transform: translateX(0) scale(1); opacity: 1; }
+        }
+
+        /* Keyframe Mobil Ngebut Keluar */
+        @keyframes driveOff {
+            0% { transform: translateX(0) scale(1); opacity: 1; }
+            30% { transform: translateX(20px) skewX(-5deg); opacity: 1; } /* ancang ke kanan */
+            100% { transform: translateX(-150%) skewX(15deg) scale(0.8); opacity: 0; } /* ngebut ke kiri */
+        }
+        /* =========================================================
+           4. CONTENT & SIDEBAR (Desktop Grid Layout)
+           ========================================================= */
+        .body-layout {
+            display: flex;
+            padding: 20px;
+            gap: 20px;
+            background-color: #1c211b;
+        }
+
+        /* Kolom Konten (Kiri - 70%) */
+        .content-column {
+            flex: 7;
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+
+        .content-card {
+            display: flex;
+            gap: 20px;
+            align-items: center;
+            background-color: #242a22;
+            padding: 15px;
+            border-radius: 8px;
+            transition: transform 0.2s;
+        }
+        .content-card:hover {
+            transform: scale(1.01);
+            background-color: #2b3329;
+        }
+
+        .content-img-box {
+            width: 250px; /* Cukup besar di desktop */
+            height: 150px;
+            background-color: #000;
+            border-radius: 6px;
+            overflow: hidden;
+        }
+
+        .content-text-box {
+            flex: 1;
+        }
+        .content-title-text {
+            font-family: 'Montserrat', sans-serif;
+            font-size: 24px;
+            color: white;
+            margin-bottom: 8px;
+        }
+        .content-desc-text {
+            font-size: 15px;
+            color: #bbbbbb;
+            line-height: 1.6;
+        }
+
+        /* Kolom Sidebar (Kanan - 30%) */
+        .sidebar-column {
+            flex: 3;
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+        .sidebar-item {
+            width: 100%;
+            height: 120px;
+            background-color: #111;
+            border-radius: 6px;
+            position: relative;
+            overflow: hidden;
+            cursor: pointer;
+        }
+        .sidebar-item:hover .img-fit-cover {
+            transform: scale(1.1);
+            transition: transform 0.5s;
+        }
+        .sidebar-label {
+            position: absolute;
+            bottom: 10px;
+            left: 10px;
+            color: white;
+            font-family: 'Montserrat', sans-serif;
+            font-size: 14px;
+            text-transform: uppercase;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.8);
+            background: rgba(0,0,0,0.5);
+            padding: 2px 8px;
+            border-radius: 4px;
+        }
+
+        /* =========================================================
+           5. FOOTER GIF
+           ========================================================= */
+        .footer-gif-section {
+            width: 100%;
+            height: 250px;
+            background-color: #000;
+        }
+
+        /* =========================================================
+           6. FOOTER 1 & 2
+           ========================================================= */
+        .footer-1 {
+            background-color: #91201a;
+            padding: 25px 30px;
+            color: white;
+            display: flex;
+            gap: 20px;
+            align-items: center;
+        }
+        .footer-logo-box {
+            width: 50px;
+            height: 60px;
+        }
+        .footer-info-text {
+            font-size: 14px;
+            line-height: 1.6;
+        }
+        .footer-info-title {
+            font-family: 'Montserrat', sans-serif;
+            font-size: 18px;
+            font-weight: bold;
+            margin-bottom: 5px;
+        }
+
+        .footer-2 {
+            background-color: #111111;
+            color: #666666;
+            text-align: left;
+            padding: 15px 30px;
+            font-size: 12px;
+        }
+
+        /* =========================================================
+           7. MEDIA QUERIES (Responsif untuk HP / Mobile Friendly)
+           ========================================================= */
+        @media (max-width: 768px) {
+            #app-container {
+                margin: 0; /* Hilangkan margin di HP */
+            }
+
+            .navigate-1 {
+                padding: 10px 15px;
+            }
+            .nav-logo-img { height: 30px; }
+            .nav-logo-text { font-size: 24px; padding-top: 3px; }
+            .nav-icon-cp { width: 25px; height: 25px; }
+
+            .slider-section { height: 250px; } /* Slider pendek di HP */
+            .slide-title-text { font-size: 40px; }
+            .slide-image-wrapper { height: 120px; margin-top: -30px; }
+            .slider-btn { font-size: 20px; padding: 5px 10px; }
+
+            .body-layout {
+                flex-direction: column; /* Konten dan Sidebar jadi bertumpuk (Atas-Bawah) */
+            }
+            
+            .content-card {
+                flex-direction: column; /* Gambar di atas teks di HP */
+                align-items: stretch;
+            }
+            .content-img-box {
+                width: 100%;
+                height: 200px;
+            }
+            .content-title-text { font-size: 20px; }
+
+            .sidebar-item { height: 100px; }
+            .footer-gif-section { height: 150px; }
+        }
+    </style>
+</head>
+<body>
+
+    <div id="app-container">
+        
+        <nav class="navigate-1">
+            <div class="nav-left">
+            </div>
+
+            <div class="nav-center">
+                <a href="https://www.lamborghini.com/en-en" class="nav-link-wrapper logo-group">
+                    <img src="aset/logolambo.png" alt="Lambo Logo" class="nav-logo-img">
+                    <span class="nav-logo-text">Lamborghini</span>
+                </a>
+            </div>
+
+            <div class="nav-right">
+                <a href="https://www.instagram.com/lamborghini/?hl=en" target="_blank" class="nav-link-wrapper">
+                <img src="aset/cp.png" alt="Contact" class="nav-icon-cp">
+                </a>
+            </div>
+        </nav>
+
+        <div class="navigate-2">
+            <span class="nav-badge-text">Discover your beast.</span>
+        </div>
+
+        <div class="slider-section">
+            <button class="slider-btn btn-prev" onclick="changeSlide(-1)">❮</button>
+            
+        <div class="slide-item active" id="slide-1">
+            <h1 class="slide-title-text">Aventador</h1>
+            <div class="slide-image-wrapper">
+                <img src="aset/aventador.png" alt="Aventador" class="img-fit-contain" id="aventador-img">
+            </div>
+        </div>
+
+            <div class="slide-item" id="slide-2">
+                <h1 class="slide-title-text">Huracan</h1>
+                <div class="slide-image-wrapper">
+                    <img src="aset/huracanspyder.png" alt="Huracan White" class="img-fit-contain">
+                </div>
+            </div>
+
+            <div class="slide-item" id="slide-3">
+                <h1 class="slide-title-text">Huracan</h1>
+                <div class="slide-image-wrapper">
+                    <img src="aset/huracan.png" alt="Huracan Blue" class="img-fit-contain">
+                </div>
+            </div>
+
+            <button class="slider-btn btn-next" onclick="changeSlide(1)">❯</button>
+
+            <div class="slider-dots">
+                <div class="dot active" onclick="currentSlide(0)"></div>
+                <div class="dot" onclick="currentSlide(1)"></div>
+                <div class="dot" onclick="currentSlide(2)"></div>
+            </div>
+        </div>
+
+        <div class="body-layout">
+            
+            <div class="content-column">
+                
+                <div class="content-card">
+                    <div class="content-img-box">
+                        <img src="aset/svj.jpg" alt="SVJ" class="img-fit-cover">
+                    </div>
+                    <div class="content-text-box">
+                        <h2 class="content-title-text">Lamborghini SVJ</h2>
+                        <p class="content-desc-text">Mobil super dengan mesin V12 naturally aspirated yang brutal. Mewakili puncak rekayasa aerodinamika (ALA 2.0) untuk melibas trek balap dengan sempurna.</p>
+                    </div>
+                </div>
+
+                <div class="content-card">
+                    <div class="content-img-box">
+                        <img src="aset/urus.jpeg" alt="Urus" class="img-fit-cover">
+                    </div>
+                    <div class="content-text-box">
+                        <h2 class="content-title-text">SUV Urus</h2>
+                        <p class="content-desc-text">Super Sport Utility Vehicle pertama di dunia. Menyatukan jiwa mobil sport dengan fungsionalitas SUV tangguh untuk segala medan.</p>
+                    </div>
+                </div>
+
+                <div class="content-card">
+                    <div class="content-img-box">
+                        <img src="aset/lm002.jpeg" alt="LM200" class="img-fit-cover">
+                    </div>
+                    <div class="content-text-box">
+                        <h2 class="content-title-text">LM200</h2>
+                        <p class="content-desc-text">Pendahulu historis dari Urus. Mobil off-road ikonik dengan performa tak tertandingi di masanya, dijuluki sebagai "Rambo Lambo".</p>
+                    </div>
+                </div>
+
+            </div>
+
+            <div class="sidebar-column">
+                
+                <div class="sidebar-item">
+                    <img src="aset/perform.jpg" alt="Perform" class="img-fit-cover" style="transition: transform 0.5s;">
+                    <span class="sidebar-label">Perform</span>
+                </div>
+
+                <div class="sidebar-item">
+                    <img src="aset/engine.jpg" alt="Engine" class="img-fit-cover" style="transition: transform 0.5s;">
+                    <span class="sidebar-label">Engine</span>
+                </div>
+
+                <div class="sidebar-item">
+                    <img src="aset/headlamp.jpg" alt="Headlamps" class="img-fit-cover" style="transition: transform 0.5s;">
+                    <span class="sidebar-label">Headlamps</span>
+                </div>
+
+                <div class="sidebar-item">
+                    <img src="aset/interior.jpg" alt="Interior" class="img-fit-cover" style="transition: transform 0.5s;">
+                    <span class="sidebar-label">Interior</span>
+                </div>
+
+            </div>
+        </div>
+
+        <div class="footer-gif-section">
+            <img src="aset/tenor.gif" alt="Car Driving Animation" class="img-fit-cover">
+        </div>
+
+        <footer class="footer-1">
+            <div class="footer-logo-box">
+                <a href="https://www.instagram.com/himtekk_amikom/?hl=en" target="_blank" style="display: inline-block;">
+                <img src="aset/himtek.png" alt="Logo" class="img-fit-contain">
+                </a>
+            </div>
+            <div class="footer-info-text">
+                <div class="footer-info-title">Contact us</div>
+                111-123<br>
+                lamborghini@amikom.ac.idd<br>
+                @himtekk_amikom
+            </div>
+        </footer>
+
+        <footer class="footer-2">
+            © 2026 Developed Layout - Ihsan Speeding
+        </footer>
+
+    </div>
+
+<script>
+    let slideIndex = 0;
+    const slides = document.querySelectorAll('.slide-item');
+    const dots = document.querySelectorAll('.dot');
+    const aventadorImg = document.getElementById('aventador-img');
+    let isAnimating = false; // Mencegah user spam klik saat animasi berjalan
+
+    function showSlide(index) {
+        if (index >= slides.length) slideIndex = 0;
+        if (index < 0) slideIndex = slides.length - 1;
+
+        slides.forEach(slide => slide.classList.remove('active'));
+        dots.forEach(dot => dot.classList.remove('active'));
+
+        slides[slideIndex].classList.add('active');
+        dots[slideIndex].classList.add('active');
+        
+        isAnimating = false; // Buka kunci klik setelah slide terganti
+    }
+
+    function processSlideChange(targetIndex) {
+        if (isAnimating) return; // Abaikan jika sedang animasi
+        
+        // JIKA kita sedang di Slide 1 (index 0) dan akan pindah ke slide lain
+        if (slideIndex === 0 && targetIndex !== 0) {
+            isAnimating = true;
+            aventadorImg.classList.add('car-drive-off'); // Trigger animasi ngebut
+            
+            // Berikan delay (600ms) sesuai durasi animasi di CSS sebelum ganti slide
+            setTimeout(() => {
+                aventadorImg.classList.remove('car-drive-off'); // Reset animasi
+                slideIndex = targetIndex;
+                showSlide(slideIndex);
+            }, 600); 
+        } 
+        // JIKA di slide selain Slide 1, ganti secara normal (tanpa delay)
+        else {
+            slideIndex = targetIndex;
+            showSlide(slideIndex);
+        }
+    }
+
+    // Tombol Panah (Prev/Next)
+    function changeSlide(step) {
+        let nextIndex = slideIndex + step;
+        
+        // Kalkulasi index jika melewati batas
+        if (nextIndex >= slides.length) nextIndex = 0;
+        if (nextIndex < 0) nextIndex = slides.length - 1;
+        
+        processSlideChange(nextIndex);
+    }
+
+    // Tombol Titik (Dots)
+    function currentSlide(index) {
+        if (slideIndex === index) return; // Abaikan jika mengklik titik yang sama
+        processSlideChange(index);
+    }
+</script>
+</body>
+</html>
